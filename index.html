@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Rutina Semanal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#10141c;
+  --surface:#1a2130;
+  --surface-alt:#212a3d;
+  --border:#2a3346;
+  --text:#eef0f6;
+  --text-muted:#8891a5;
+  --piel:#e08a9e;
+  --alim:#e3a75c;
+  --ejer:#7ec49a;
+  --mente:#8fa3f0;
+  --estudio:#b08ce8;
+  --util:#6b7488;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(143,163,240,0.08), transparent),
+    radial-gradient(ellipse 700px 500px at 100% 0%, rgba(176,140,232,0.07), transparent),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',-apple-system,'Segoe UI',sans-serif;
+  line-height:1.5;
+  padding:32px 18px 70px;
+  min-height:100vh;
+}
+.wrap{max-width:840px;margin:0 auto;}
+
+header{margin-bottom:22px;}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.14em;
+  color:var(--estudio);
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:clamp(28px,5vw,38px);
+  letter-spacing:-0.01em;
+}
+header p{color:var(--text-muted);font-size:14.5px;margin-top:6px;max-width:560px;}
+
+.notes{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--estudio);
+  border-radius:10px;
+  padding:16px 18px;
+  margin:22px 0;
+  font-size:13.5px;
+  color:var(--text-muted);
+}
+.notes strong{color:var(--text);font-weight:600;}
+.notes ul{margin:8px 0 0 18px;}
+.notes li{margin-bottom:6px;}
+
+.legend{
+  display:flex;flex-wrap:wrap;gap:8px 14px;
+  margin:20px 0 26px;
+  font-size:12px;
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--text-muted);
+}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+.glance{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+  margin-bottom:28px;
+}
+.glance .g{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:9px 4px;
+  text-align:center;
+}
+.glance .g .d{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;}
+.glance .g .t{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--text-muted);margin-top:4px;line-height:1.4;}
+@media(max-width:640px){
+  .glance{grid-template-columns:repeat(4,1fr);}
+}
+
+.tabs{
+  display:flex;flex-wrap:wrap;gap:8px;
+  margin-bottom:22px;
+  border-bottom:1px solid var(--border);
+  padding-bottom:16px;
+}
+.tab{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:600;
+  font-size:13.5px;
+  color:var(--text-muted);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:8px 16px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.tab:hover{color:var(--text);border-color:var(--estudio);}
+.tab:focus-visible{outline:2px solid var(--estudio);outline-offset:2px;}
+.tab.active{
+  background:var(--surface-alt);
+  color:var(--text);
+  border-color:var(--estudio);
+  box-shadow:0 0 0 1px var(--estudio) inset;
+}
+
+.daypanel{animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+@media(prefers-reduced-motion:reduce){.daypanel{animation:none;}}
+
+.daytitle{margin-bottom:8px;}
+.daytitle h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;}
+.daytitle .theme{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--estudio);margin-top:3px;}
+.warn{
+  display:inline-block;margin-top:10px;margin-bottom:14px;
+  font-size:12.5px;color:#f0c98f;
+  background:rgba(240,201,143,0.08);
+  border:1px solid rgba(240,201,143,0.3);
+  border-radius:8px;padding:8px 12px;
+}
+
+.section{margin-bottom:26px;}
+.sec-eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  margin-bottom:12px;
+  padding-bottom:8px;
+  border-bottom:1px dashed var(--border);
+}
+
+.timeline{position:relative;padding-left:20px;}
+.timeline::before{
+  content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1px;
+  background:linear-gradient(var(--border),var(--border));
+}
+.item{position:relative;padding-bottom:16px;}
+.item:last-child{padding-bottom:0;}
+.item::before{
+  content:"";position:absolute;left:-20px;top:4px;width:9px;height:9px;border-radius:50%;
+  background:var(--node,var(--util));
+  box-shadow:0 0 0 3px var(--bg);
+}
+.item .time{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--text-muted);
+  display:block;
+  margin-bottom:3px;
+}
+.item .text{font-size:14.5px;color:var(--text);}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.chip{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--text-muted);
+}
+
+.schoolblock{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px 18px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.schoolblock .row .time{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--util);display:block;margin-bottom:4px;}
+.schoolblock .row .text{font-size:14px;}
+
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--border);color:var(--text-muted);font-size:12.5px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Anna · semana tipo · actualizada</div>
+  <h1>Mi Rutina Semanal</h1>
+  <p>Alimentación, tratamiento de piel, ejercicio, claridad mental y estudio — acomodados alrededor de tu horario del Tec y tu plan dermatológico.</p>
+</header>
+
+<div class="legend" id="legend"></div>
+
+<div class="glance" id="glance"></div>
+
+<div class="tabs" id="tabs"></div>
+<div class="daypanel" id="panel"></div>
+
+<footer>Basada en tu horario del Tec y tu plan dermatológico actual · ajustable cuando lo necesites.</footer>
+</div>
+
+<script>
+const CAT = {
+  mente:   {label:"Claridad mental", emoji:"🧘‍♀️", color:"var(--mente)"},
+  piel:    {label:"Piel",            emoji:"🧴",    color:"var(--piel)"},
+  pelo:    {label:"Cabello",         emoji:"💇‍♀️", color:"var(--piel)"},
+  ejer:    {label:"Ejercicio",       emoji:"🏃‍♀️", color:"var(--ejer)"},
+  alim:    {label:"Alimentación",    emoji:"🍽️",   color:"var(--alim)"},
+  estudio: {label:"Estudio",         emoji:"📚",    color:"var(--estudio)"},
+  escuela: {label:"Escuela",         emoji:"🏫",    color:"var(--util)"},
+  orden:   {label:"Organización",    emoji:"🧹",    color:"var(--util)"},
+  descanso:{label:"Descanso",        emoji:"😴",    color:"var(--util)"}
+};
+
+function it(time,text,tags){return {time:time,text:text,tags:tags};}
+
+const DAYS = {
+lun:{label:"Lunes", theme:"Noche A · LED + CM", wake:"6:00 am", sleep:"9:30–10:00 pm", hrs:"~8h",
+ morning:[
+  it("6:00 am","Despertar + vaso de agua",["mente"]),
+  it("6:05 am","Limpieza suave (hielo 1 min solo si hay un grano muy doloroso)",["piel"]),
+  it("6:10 am","Té verde helado a toques — prepáralo la noche anterior para que esté frío",["piel"]),
+  it("6:15 am","Aloe Vera + suero de Zinc",["piel"]),
+  it("6:20 am","Protector solar — obligatorio",["piel"]),
+  it("6:30 am","Vestirte y salir de casa con tu hermano (ajusta según su horario)",["orden"]),
+  it("Tiempo de espera (~1h)","Café + desayuno: omelette de espinaca y aguacate o huevo con pollo — proteína, antioxidantes y grasas saludables. Estiramiento, maquillaje y peinado, en el orden que prefieras",["alim","mente"]),
+  it("7:35 am","En el aula",["escuela"]),
+ ],
+ school:[
+  it("7:35 am – 10:35 am","Clases",["escuela"]),
+  it("10:35 – 11:45 am","Descanso — snack, agua, o adelantar algo de tarea",["alim","estudio"]),
+  it("11:45 am – 3:35 pm","Clases",["escuela"]),
+ ],
+ evening:[
+  it("4:15 pm","Llegada a casa, cambio de ropa, snack ligero",["orden"]),
+  it("4:30 pm","Estudio / tarea (~1h30)",["estudio"]),
+  it("6:00 pm","Ejercicio (30 min)",["ejer"]),
+  it("6:30 pm","Ordenar tu espacio + acomodar cosas para mañana",["orden"]),
+  it("6:45 pm","Cena: crema de verduras con atún/pollo, o tacos de lechuga con picadillo magro — proteína magra + vegetales",["alim"]),
+  it("7:15 pm","Pelo: agua de romero + masaje 3 min",["pelo"]),
+  it("7:20 pm","Baño",["piel"]),
+  it("7:40 pm","Doble limpieza facial",["piel"]),
+  it("7:45 pm","LED azul (10-15 min)",["piel"]),
+  it("7:57 pm","LED roja (10-15 min)",["piel"]),
+  it("8:10 pm","Esperar a que la piel quede 100% seca (~5 min)",["piel"]),
+  it("8:15 pm","CM: Adapaleno + Clindamicina, capa fina en todo el rostro (evita ojos y comisuras)",["piel"]),
+  it("8:17 pm","Aloe Vera + crema hidratante",["piel"]),
+  it("8:20 pm","Té + lectura o hablar con tu novio (hasta 1h)",["mente"]),
+  it("9:15 pm","Prepararte para dormir",["descanso"]),
+  it("9:30–10:00 pm","Dormir",["descanso"]),
+ ]},
+mar:{label:"Martes", theme:"Noche B · Peróxido de Benzoilo", wake:"6:00 am", sleep:"9:45–10:00 pm", hrs:"~8h",
+ morning:[
+  it("6:00 am","Despertar + vaso de agua",["mente"]),
+  it("6:05 am","Limpieza suave",["piel"]),
+  it("6:10 am","Té verde helado a toques",["piel"]),
+  it("6:15 am","Aloe Vera + suero de Zinc",["piel"]),
+  it("6:20 am","Protector solar",["piel"]),
+  it("6:30 am","Vestirte y salir de casa con tu hermano",["orden"]),
+  it("Tiempo de espera (~1h)","Café + desayuno: bowl de yogur griego con chía/linaza y frutos rojos — zinc, omega-3 y antioxidantes. Estiramiento, maquillaje y peinado",["alim","mente"]),
+  it("7:35 am","En el aula",["escuela"]),
+ ],
+ school:[
+  it("7:35 am – 10:35 am","Clases",["escuela"]),
+  it("10:35 – 11:45 am","Descanso — snack, agua, o adelantar algo de tarea",["alim","estudio"]),
+  it("11:45 am – 3:35 pm","Clases",["escuela"]),
+ ],
+ evening:[
+  it("4:15 pm","Llegada a casa, cambio de ropa, snack ligero",["orden"]),
+  it("4:30 pm","Estudio / tarea (~1h30)",["estudio"]),
+  it("6:00 pm","Ejercicio (30 min)",["ejer"]),
+  it("6:30 pm","Ordenar tu espacio + acomodar cosas para mañana",["orden"]),
+  it("6:45 pm","Cena: huevo con pollo y salsa casera + ensalada — proteína + vegetales",["alim"]),
+  it("7:15 pm","Pelo: agua de romero + masaje 3 min",["pelo"]),
+  it("7:20 pm","Baño",["piel"]),
+  it("7:40 pm","Doble limpieza facial",["piel"]),
+  it("7:45 pm","Peróxido de Benzoilo 5% — puntual sobre brotes activos, o capa muy fina en la zona con más brotes (evita ojos)",["piel"]),
+  it("7:48 pm","Aloe Vera + Zinc + crema hidratante",["piel"]),
+  it("7:52 pm","Té + lectura o hablar con tu novio (hasta 1h — hoy te sobra tiempo)",["mente"]),
+  it("9:00 pm","Tiempo libre",["mente"]),
+  it("9:45–10:00 pm","Dormir",["descanso"]),
+ ]},
+mie:{label:"Miércoles", theme:"Noche A · lavado capilar", wake:"6:00 am", sleep:"9:45–10:00 pm", hrs:"~8h*",
+ morning:[
+  it("6:00 am","Despertar + vaso de agua",["mente"]),
+  it("6:05 am","Limpieza suave",["piel"]),
+  it("6:10 am","Té verde helado a toques",["piel"]),
+  it("6:15 am","Aloe Vera + suero de Zinc",["piel"]),
+  it("6:20 am","Protector solar",["piel"]),
+  it("6:30 am","Vestirte y salir de casa con tu hermano",["orden"]),
+  it("Tiempo de espera (~1h)","Café + desayuno: omelette con vegetales y aguacate — proteína y antioxidantes. Estiramiento, maquillaje y peinado",["alim","mente"]),
+  it("7:35 am","En el aula",["escuela"]),
+ ],
+ school:[
+  it("7:35 am – 10:35 am","Clases",["escuela"]),
+  it("10:35 – 11:45 am","Descanso — snack, agua, o adelantar algo de tarea",["alim","estudio"]),
+  it("11:45 am – ~5:15 pm","Clases (día más largo por Yo y el Arte — confírmame la hora exacta)",["escuela"]),
+ ],
+ evening:[
+  it("5:40 pm","Llegada a casa, cambio de ropa, snack ligero",["orden"]),
+  it("5:55 pm","Pelo: mascarilla de aguacate + linaza en cuero cabelludo — déjala actuar 1h y aprovecha para estudiar/repasar",["pelo","estudio"]),
+  it("6:55 pm","Ducha: lavar cabello + terminar de bañarte",["pelo"]),
+  it("7:20 pm","Doble limpieza facial",["piel"]),
+  it("7:25 pm","LED azul (10-12 min)",["piel"]),
+  it("7:37 pm","LED roja (10-12 min)",["piel"]),
+  it("7:49 pm","Esperar piel 100% seca (~5 min) — aprovecha para secar tu cabello",["piel"]),
+  it("7:54 pm","CM: Adapaleno + Clindamicina, capa fina",["piel"]),
+  it("7:56 pm","Aloe Vera + crema hidratante",["piel"]),
+  it("7:59 pm","Cena: salmón, atún o pescado a la plancha con ensalada verde y quinoa/camote — omega-3 y proteína, muy buena opción antiinflamatoria",["alim"]),
+  it("8:29 pm","Ejercicio ligero (15-20 min, más corto hoy)",["ejer"]),
+  it("8:49 pm","Té + lectura o hablar con tu novio (más breve hoy, ~40 min)",["mente"]),
+  it("9:30 pm","Prepararte para dormir",["descanso"]),
+  it("9:45–10:00 pm","Dormir — día compacto, prioriza el sueño",["descanso"]),
+ ]},
+jue:{label:"Jueves", theme:"Noche B · Peróxido de Benzoilo", wake:"6:00 am", sleep:"9:45–10:00 pm", hrs:"~8h",
+ morning:[
+  it("6:00 am","Despertar + vaso de agua",["mente"]),
+  it("6:05 am","Limpieza suave",["piel"]),
+  it("6:10 am","Té verde helado a toques",["piel"]),
+  it("6:15 am","Aloe Vera + suero de Zinc",["piel"]),
+  it("6:20 am","Protector solar",["piel"]),
+  it("6:30 am","Vestirte y salir de casa con tu hermano",["orden"]),
+  it("Tiempo de espera (~1h)","Café + desayuno: yogur griego con chía/linaza y nueces — zinc, omega-3 y grasas saludables. Estiramiento, maquillaje y peinado",["alim","mente"]),
+  it("7:35 am","En el aula",["escuela"]),
+ ],
+ school:[
+  it("7:35 am – 10:35 am","Clases",["escuela"]),
+  it("10:35 – 11:45 am","Descanso — snack, agua, o adelantar algo de tarea",["alim","estudio"]),
+  it("11:45 am – 3:35 pm","Clases",["escuela"]),
+ ],
+ evening:[
+  it("4:15 pm","Llegada a casa, cambio de ropa, snack ligero",["orden"]),
+  it("4:30 pm","Estudio / tarea (~1h30)",["estudio"]),
+  it("6:00 pm","Ejercicio (30 min)",["ejer"]),
+  it("6:30 pm","Ordenar tu espacio + acomodar cosas para mañana",["orden"]),
+  it("6:45 pm","Cena: tacos de lechuga con carne molida magra y guacamole — proteína + grasas saludables",["alim"]),
+  it("7:15 pm","Pelo: agua de romero + masaje 3 min",["pelo"]),
+  it("7:20 pm","Baño",["piel"]),
+  it("7:40 pm","Doble limpieza facial",["piel"]),
+  it("7:45 pm","Peróxido de Benzoilo 5% — puntual o capa fina en zona con más brotes",["piel"]),
+  it("7:48 pm","Aloe Vera + Zinc + crema hidratante",["piel"]),
+  it("7:52 pm","Té + lectura o hablar con tu novio (hasta 1h)",["mente"]),
+  it("9:00 pm","Tiempo libre",["mente"]),
+  it("9:45–10:00 pm","Dormir",["descanso"]),
+ ]},
+vie:{label:"Viernes", theme:"Noche A · LED + CM", wake:"6:00 am", sleep:"9:45–10:15 pm", hrs:"~8h",
+ morning:[
+  it("6:00 am","Despertar + vaso de agua",["mente"]),
+  it("6:05 am","Limpieza suave",["piel"]),
+  it("6:10 am","Té verde helado a toques",["piel"]),
+  it("6:15 am","Aloe Vera + suero de Zinc",["piel"]),
+  it("6:20 am","Protector solar",["piel"]),
+  it("6:30 am","Vestirte y salir de casa con tu hermano",["orden"]),
+  it("Tiempo de espera (~1h)","Café + desayuno: huevo con pollo y salsa casera con aguacate — proteína y grasas saludables. Estiramiento, maquillaje y peinado",["alim","mente"]),
+  it("7:35 am","En el aula",["escuela"]),
+ ],
+ school:[
+  it("7:35 am – 10:35 am","Clases",["escuela"]),
+  it("10:35 – 11:45 am","Descanso — snack, agua, o cerrar pendientes de la semana",["alim","estudio"]),
+  it("11:45 am – 3:35 pm","Clases",["escuela"]),
+ ],
+ evening:[
+  it("4:15 pm","Llegada a casa, cambio de ropa, snack ligero",["orden"]),
+  it("4:30 pm","Estudio / tarea o repaso semanal (~1h30)",["estudio"]),
+  it("6:00 pm","Ejercicio (30 min)",["ejer"]),
+  it("6:30 pm","Ordenar tu espacio + cerrar pendientes de la semana",["orden"]),
+  it("6:45 pm","Cena: bowl de pollo deshebrado con calabacitas y ensalada — proteína magra + vegetales",["alim"]),
+  it("7:15 pm","Pelo: agua de romero + masaje 3 min",["pelo"]),
+  it("7:20 pm","Baño",["piel"]),
+  it("7:40 pm","Doble limpieza facial",["piel"]),
+  it("7:45 pm","LED azul (10-15 min)",["piel"]),
+  it("7:57 pm","LED roja (10-15 min)",["piel"]),
+  it("8:10 pm","Esperar piel 100% seca (~5 min)",["piel"]),
+  it("8:15 pm","CM: Adapaleno + Clindamicina, capa fina",["piel"]),
+  it("8:17 pm","Aloe Vera + crema hidratante",["piel"]),
+  it("8:20 pm","Noche libre — peli, música, lo que quieras (¡viernes!)",["mente"]),
+  it("9:30 pm","Té + lectura o hablar con tu novio (hasta 1h)",["mente"]),
+  it("9:45–10:15 pm","Dormir — un poco más de flexibilidad hoy",["descanso"]),
+ ]},
+sab:{label:"Sábado", theme:"Noche B · pre-poo capilar + mascarilla verde", wake:"8:00 am", sleep:"flexible", hrs:"—",
+ morning:[
+  it("8:00 am","Despertar + vaso de agua",["mente"]),
+  it("8:05 am","Limpieza suave",["piel"]),
+  it("8:10 am","Té verde helado a toques",["piel"]),
+  it("8:15 am","Aloe Vera + suero de Zinc",["piel"]),
+  it("8:20 am","Protector solar",["piel"]),
+  it("8:30 am","Desayuno: omelette con espinacas y jitomate — proteína y antioxidantes",["alim"]),
+  it("9:00 am","🤖 VOLTEC — horario por definir, lo ajustamos juntas",["escuela"]),
+ ],
+ school:[],
+ evening:[
+  it("Al volver de VOLTEC","Snack o comida ligera si hace falta",["alim"]),
+  it("Tarde","Mascarilla de Barro Verde (5-8 min) — retírala con agua tibia antes de que seque del todo. Es semanal, se hace solo una vez por semana",["piel"]),
+  it("30-45 min antes de bañarte","Pelo: gel de linaza de medios a puntas (pre-poo) — día de lavado",["pelo"]),
+  it("Baño","Lavar cabello + agua de romero + masaje",["pelo"]),
+  it("Después","Doble limpieza facial",["piel"]),
+  it("+2 min","Peróxido de Benzoilo 5% — puntual o capa fina",["piel"]),
+  it("+3 min","Aloe Vera + Zinc + crema hidratante",["piel"]),
+  it("Cena","Crema de verduras ligera con atún en agua — proteína + vegetales, ligera",["alim"]),
+  it("Noche","Té + lectura o hablar con tu novio",["mente"]),
+  it("Dormir","Sin prisa — igual trata de no desvelarte mucho",["descanso"]),
+ ]},
+dom:{label:"Domingo", theme:"Noche C · recuperación, sin medicamentos fuertes", wake:"8:00–8:30 am", sleep:"10:00 pm", hrs:"~8h",
+ morning:[
+  it("8:00–8:30 am","Despertar sin prisa + vaso de agua",["mente"]),
+  it("Después","Limpieza facial suave",["piel"]),
+  it("+","Aloe Vera + Zinc",["piel"]),
+  it("+","Protector solar",["piel"]),
+  it("+","Drenaje linfático facial — pases muy suaves con Aloe Vera como deslizante, nunca presiones los granitos activos (esto va en la mañana, no en la noche)",["piel"]),
+  it("+","Movimiento suave opcional: caminar, yoga o estirar — tú decides",["ejer"]),
+  it("Desayuno","Yogur griego natural con frutos rojos y linaza — antioxidantes y omega-3",["alim"]),
+ ],
+ school:[],
+ evening:[
+  it("Tarde","Tiempo libre / personal",["mente"]),
+  it("Noche","Limpieza suave",["piel"]),
+  it("+15 min","LED roja (15 min) — para regenerar",["piel"]),
+  it("+","Péptidos de cobre — para reparar los tejidos",["piel"]),
+  it("+","Aloe Vera + crema hidratante reparadora — cero medicamentos fuertes hoy, la piel descansa",["piel"]),
+  it("+","Pelo: agua de romero + masaje relajante",["pelo"]),
+  it("+","Preparar mochila y ropa para el lunes",["orden"]),
+  it("Cena","Tacos de lechuga con picadillo de pavo o res magra — proteína magra",["alim"]),
+  it("+","Té + lectura o hablar con tu novio (hasta 1h)",["mente"]),
+  it("10:00 pm","Dormir — para arrancar bien el lunes a las 6:00 am",["descanso"]),
+ ]},
+};
+
+const ORDER = ["lun","mar","mie","jue","vie","sab","dom"];
+let active = "lun";
+
+function renderLegend(){
+  const seen = ["mente","piel","pelo","ejer","alim","estudio","orden","descanso"];
+  document.getElementById("legend").innerHTML = seen.map(function(k){
+    const c = CAT[k];
+    return '<span><span class="dot" style="background:'+c.color+'"></span>'+c.emoji+' '+c.label+'</span>';
+  }).join("");
+}
+
+function renderGlance(){
+  document.getElementById("glance").innerHTML = ORDER.map(function(k){
+    const d = DAYS[k];
+    return '<div class="g"><div class="d">'+d.label.slice(0,3).toUpperCase()+'</div>'+
+           '<div class="t">'+d.wake+'<br>&darr; '+d.hrs+'<br>'+d.sleep+'</div></div>';
+  }).join("");
+}
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = ORDER.map(function(k){
+    return '<button class="tab'+(k===active?' active':'')+'" data-day="'+k+'">'+DAYS[k].label+'</button>';
+  }).join("");
+  document.querySelectorAll(".tab").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      active = btn.getAttribute("data-day");
+      renderTabs();
+      renderPanel();
+    });
+  });
+}
+
+function renderItems(items){
+  return items.map(function(i){
+    const tags = i.tags || [];
+    const nodeColor = tags.length ? CAT[tags[0]].color : "var(--util)";
+    const chips = tags.map(function(t){
+      return '<span class="chip">'+CAT[t].emoji+' '+CAT[t].label+'</span>';
+    }).join("");
+    return '<div class="item" style="--node:'+nodeColor+'">'+
+      '<span class="time">'+i.time+'</span>'+
+      '<div class="text">'+i.text+'</div>'+
+      '<div class="chips">'+chips+'</div>'+
+    '</div>';
+  }).join("");
+}
+
+function renderPanel(){
+  const d = DAYS[active];
+  let html = '<div class="daytitle"><h2>'+d.label+'</h2><div class="theme">'+d.theme+'</div>';
+  if(d.hrs.indexOf("*")>-1){
+    html += '<div class="warn">⚠️ La hora de salida del miércoles es un estimado — confírmamela y ajusto el resto de la noche.</div>';
+  }
+  html += '</div>';
+
+  html += '<div class="section"><div class="sec-eyebrow">Mañana &middot; antes de clases</div>';
+  html += '<div class="timeline">'+renderItems(d.morning)+'</div></div>';
+
+  if(d.school && d.school.length){
+    html += '<div class="section"><div class="sec-eyebrow">Escuela &middot; bloque en el Tec</div>';
+    html += '<div class="schoolblock">'+d.school.map(function(i){
+      return '<div class="row"><span class="time">'+i.time+'</span><div class="text">'+i.text+'</div></div>';
+    }).join("")+'</div></div>';
+  }
+
+  html += '<div class="section"><div class="sec-eyebrow">Noche &middot; cierre del día</div>';
+  html += '<div class="timeline">'+renderItems(d.evening)+'</div></div>';
+
+  document.getElementById("panel").innerHTML = html;
+  document.getElementById("panel").classList.remove("daypanel");
+  void document.getElementById("panel").offsetWidth;
+  document.getElementById("panel").classList.add("daypanel");
+}
+
+renderLegend();
+renderGlance();
+renderTabs();
+renderPanel();
+</script>
+</body>
+</html>
